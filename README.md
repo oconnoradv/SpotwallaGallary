@@ -1,6 +1,6 @@
 # Gallery for SpotWalla
 
-![Gallery for SpotWalla — an O'ConnorADV project](.wordpress-org/banner-772x250.jpg)
+![Gallery for SpotWalla — an O'ConnorADV project](.wordpress-org/banner-animated.svg)
 
 A WordPress plugin for public SpotWalla tracks, trips, retrospectives, and gallery groups. Requires WordPress 6.2+ and PHP 7.4+. Licensed under the GNU General Public License v2 or later (see [LICENSE](LICENSE)).
 

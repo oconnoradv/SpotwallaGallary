@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="772" height="250" viewBox="0 0 772 250">
+  <style>
+    .traveler{display:none}
+    @supports (offset-path:path("M0 0L1 1")){
+      .traveler{display:block;offset-path:path("M61 179 C77 157 105 165 116 135 S151 117 181 72");offset-rotate:0deg;animation:travel 10s ease-in-out infinite}
+    }
+    .beacon{transform-origin:181px 69px;animation:beacon 10s ease-out infinite}
+    .photo{transform-origin:183px 170px;animation:photo 10s ease-in-out infinite}
+    @keyframes travel{0%{offset-distance:0%;opacity:0}5%{opacity:1}78%,88%{offset-distance:100%;opacity:1}95%,100%{offset-distance:100%;opacity:0}}
+    @keyframes beacon{0%,70%,100%{transform:scale(.6);opacity:0}82%{opacity:.5}95%{transform:scale(1.7);opacity:0}}
+    @keyframes photo{0%,25%,100%{transform:rotate(-5deg)}45%,80%{transform:rotate(3deg)}}
+    @media (prefers-reduced-motion:reduce){.traveler{display:none;animation:none}.beacon,.photo{animation:none}}
+  </style>
+  <rect width="772" height="250" fill="#f6f3ec"/>
+  <path d="M253 23H725M253 226H725" fill="none" stroke="#e5e9dc" stroke-width="2"/>
+  <circle cx="723" cy="50" r="44" fill="#e5e9dc" opacity=".55"/>
+  <path d="M660 194C690 168 729 171 772 142V250H630Z" fill="#e5e9dc" opacity=".7"/>
+  <path d="M653 212C695 183 730 191 772 162" fill="none" stroke="#c4ccba" stroke-width="2"/>
+  <path d="M36 53L94 39 158 54 215 39V195L158 210 94 195 36 210Z" fill="#e5e9dc" stroke="#c4ccba" stroke-width="2"/>
+  <path d="M94 39L158 54V210L94 195Z" fill="#eef0e5"/>
+  <g fill="none" stroke="#c4ccba" stroke-width="2">
+    <path d="M36 84C65 66 91 99 122 82S176 65 215 83M36 119C72 95 94 139 130 116S183 102 215 119M36 155C70 130 99 174 135 151S184 138 215 154M36 190C72 166 100 204 143 182S187 172 215 185"/>
+    <path d="M94 39V195M158 54V210"/>
+  </g>
+  <path d="M52 44C111 70 70 99 145 135S188 172 207 199" fill="none" stroke="#aacbd0" stroke-width="8"/>
+  <path d="M61 179C77 157 105 165 116 135S151 117 181 72" fill="none" stroke="#f6f3ec" stroke-width="11" stroke-linecap="round"/>
+  <path d="M61 179C77 157 105 165 116 135S151 117 181 72" fill="none" stroke="#6941a5" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="61" cy="179" r="7" fill="#f6f3ec" stroke="#6941a5" stroke-width="4"/>
+  <circle cx="116" cy="135" r="4" fill="#f6f3ec" stroke="#6941a5" stroke-width="3"/>
+  <g class="photo">
+    <rect x="161" y="151" width="44" height="38" rx="3" fill="#f6f3ec" stroke="#6941a5" stroke-width="3"/>
+    <circle cx="190" cy="161" r="3" fill="#d5aa62"/>
+    <path d="M165 181L176 168 183 175 188 171 201 181Z" fill="#8da88f"/>
+  </g>
+  <circle class="beacon" cx="181" cy="69" r="18" fill="none" stroke="#6941a5" stroke-width="4" opacity="0"/>
+  <path d="M181 51C171 51 164 58 164 68C164 81 181 97 181 97S198 81 198 68C198 58 191 51 181 51Z" fill="#6941a5"/>
+  <circle cx="181" cy="68" r="6" fill="#f6f3ec"/>
+  <g class="traveler">
+    <circle r="9" fill="#f6f3ec" opacity=".8"/>
+    <circle r="5" fill="#fff" stroke="#6941a5" stroke-width="3"/>
+  </g>
+  <text x="263" y="116" fill="#292337" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700">Gallery for SpotWalla</text>
+  <text x="264" y="152" fill="#6941a5" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-style="italic">an O'ConnorADV project</text>
+  <path d="M264 172H350" stroke="#d5aa62" stroke-width="3" stroke-linecap="round"/>
+</svg>
