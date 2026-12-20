@@ -1,6 +1,7 @@
+<p align="center">
+  <img src=".wordpress-org/banner-animated.svg" alt="Rally Quest Engine animated rally route with glowing checkpoints and a rotating compass" width="90%">
+</p>
 # Gallery for SpotWalla
-
-![Gallery for SpotWalla — an O'ConnorADV project](.wordpress-org/banner-animated.svg)
 
 A WordPress plugin for public SpotWalla tracks, trips, retrospectives, and gallery groups. Requires WordPress 6.2+ and PHP 7.4+. Licensed under the GNU General Public License v2 or later (see [LICENSE](LICENSE)).
 
