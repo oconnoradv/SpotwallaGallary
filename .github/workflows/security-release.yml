@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.5']
+        php: ['7.4', '8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -37,6 +37,92 @@ jobs:
         run: |
           php -l gallery-for-spotwalla.php
           find includes .github/tests -name '*.php' -print0 | xargs -0 -n 1 php -l
+
+  wordpress:
+    name: WordPress ${{ matrix.wordpress }} / PHP ${{ matrix.php }} integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.4'
+            wordpress: '6.7'
+          - php: '8.5'
+            wordpress: '6.9'
+          - php: '8.6'
+            wordpress: '7.2'
+    services:
+      mysql:
+        image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wordpress
+          MYSQL_PASSWORD: wordpress
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          coverage: none
+        env:
+          fail-fast: true
+      - name: Install verified WP-CLI
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/wp-cli/wp-cli/releases/download/v3.0.1/wp-cli-3.0.1.phar \
+            --output "$RUNNER_TEMP/wp-cli.phar"
+          echo '9fa301a5a49818abc77f5a0c70656978487cefc53150c1abc3ac2562d733a161  '"$RUNNER_TEMP/wp-cli.phar" | sha256sum --check
+      - name: Install disposable WordPress and activate packaged plugin
+        env:
+          WP_VERSION: ${{ matrix.wordpress }}
+          PHP_VERSION: ${{ matrix.php }}
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}
+        run: |
+          php -r 'if (PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION !== getenv("PHP_VERSION")) { exit(1); }'
+          wp() { php "$RUNNER_TEMP/wp-cli.phar" --path="$RUNNER_TEMP/wordpress" "$@"; }
+          wp core download --version="$WP_VERSION"
+          test "$(wp core version)" = "$WP_VERSION"
+          wp config create --dbname=wordpress --dbuser=wordpress --dbpass=wordpress \
+            --dbhost="127.0.0.1:$DB_PORT"
+          wp core install --url=http://localhost --title='Integration test' \
+            --admin_user=admin --admin_password=disposable-test-password \
+            --admin_email=admin@example.invalid --skip-email
+          python3 .github/scripts/build_release.py
+          wp plugin install "$GITHUB_WORKSPACE"/dist/gallery-for-spotwalla-*.zip --activate
+          wp plugin is-active gallery-for-spotwalla
+      - name: Run WordPress regression tests
+        run: |
+          for test in test_components.php test_form_recovery.php test_preview.php; do
+            echo "Running $test"
+            php "$RUNNER_TEMP/wp-cli.phar" --path="$RUNNER_TEMP/wordpress" \
+              --user=admin eval-file "$GITHUB_WORKSPACE/.github/tests/$test"
+          done
+      - name: Install Plugin Check
+        if: ${{ matrix.php == '8.5' }}
+        run: |
+          php "$RUNNER_TEMP/wp-cli.phar" --path="$RUNNER_TEMP/wordpress" \
+            plugin install plugin-check --version=2.2.0 --activate
+      - name: Run Plugin Check
+        if: ${{ matrix.php == '8.5' }}
+        run: |
+          php "$RUNNER_TEMP/wp-cli.phar" --path="$RUNNER_TEMP/wordpress" \
+            --require="$RUNNER_TEMP/wordpress/wp-content/plugins/plugin-check/cli.php" \
+            plugin check gallery-for-spotwalla --format=strict-json \
+            > "$RUNNER_TEMP/plugin-check.json"
+          cat "$RUNNER_TEMP/plugin-check.json"
+          python3 .github/scripts/check_plugin_check.py < "$RUNNER_TEMP/plugin-check.json"
 
   security:
     name: CVE, secrets, and PHP security
@@ -112,7 +198,7 @@ jobs:
 
   build:
     name: Build installable plugin ZIP
-    needs: [php, security]
+    needs: [php, wordpress, security]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

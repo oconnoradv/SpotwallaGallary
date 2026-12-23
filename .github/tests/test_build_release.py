@@ -95,6 +95,23 @@ class BuildReleaseTests(unittest.TestCase):
         self.assertTrue(assets.issubset(set(release.FILES)))
         self.assertTrue(all((repo / name).is_file() for name in assets))
 
+    def test_plugin_and_readme_support_requirements_match(self):
+        repo = Path(__file__).resolve().parents[2]
+        source = (repo / release.FILES[0]).read_text(encoding="utf-8")
+        readme = (repo / "readme.txt").read_text(encoding="utf-8")
+        for field in ("Requires at least", "Requires PHP"):
+            with self.subTest(field=field):
+                header_values = re.findall(
+                    rf"^\s*\*\s*{re.escape(field)}:\s*(\S+)\s*$",
+                    source, re.MULTILINE,
+                )
+                readme_values = re.findall(
+                    rf"^{re.escape(field)}:\s*(\S+)\s*$",
+                    readme, re.MULTILINE,
+                )
+                self.assertEqual(len(header_values), 1)
+                self.assertEqual(readme_values, header_values)
+
 
 if __name__ == "__main__":
     unittest.main()
