@@ -21,7 +21,12 @@ class BuildReleaseTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         for name in release.FILES:
-            content = "<?php\n/**\n * Version: 1.2.3\n */\n" if name.endswith(".php") else name
+            if name.endswith(".php"):
+                content = "<?php\n/**\n * Version: 1.2.3\n */\n"
+            elif name == "readme.txt":
+                content = "Stable tag: 1.2.3\n"
+            else:
+                content = name
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(content, encoding="utf-8")
         self.patch = patch.object(release, "ROOT", self.root)
@@ -59,6 +64,14 @@ class BuildReleaseTests(unittest.TestCase):
         (self.root / "LICENSE").unlink()
         with self.assertRaises(FileNotFoundError):
             release.build()
+
+    def test_missing_mismatched_or_duplicate_stable_tags_fail_before_packaging(self):
+        for content in ("", "Stable tag: 1.2.4\n", "Stable tag: 1.2.3\nStable tag: 1.2.3\n"):
+            with self.subTest(content=content):
+                (self.root / "readme.txt").write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Stable tag"):
+                    release.build()
+                self.assertFalse((self.root / "dist").exists())
 
     def test_every_runtime_php_file_is_explicitly_packaged(self):
         repo = Path(__file__).resolve().parents[2]
