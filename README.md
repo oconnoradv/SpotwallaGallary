@@ -123,11 +123,13 @@ Run `wp --user=<administrator> eval-file .github/tests/test_preview.php` on that
 
 ## Building and publishing releases
 
+Complete the [pre-release evidence checklist](https://github.com/oconnoradv/SpotwallaGallary/blob/main/.github/RELEASE_CHECKLIST.md) for each release, including runtime support, accessibility, privacy, and manual integration checks. Record unverified checks and approved exceptions without publishing sensitive evidence.
+
 Build locally with Python 3.9+ using `python .github/scripts/build_release.py`. The verified ZIP and SHA-256 checksum are written to `dist/`. Packaging uses an explicit allowlist: the plugin bootstrap and runtime PHP components in `includes/`, `readme.txt` (the WordPress.org readme), `README.md`, the license, the translation template (`languages/gallery-for-spotwalla.pot`), the static logo (`images/logo-256x256.jpg`), animated header logo (`images/logo-map.svg`), and preview script (`images/admin-preview.js`) inside a single `gallery-for-spotwalla/` directory. CI configuration, reports, and development files are excluded. Successful non-tag workflow runs also retain the package as an artifact for 14 days.
 
 The `.wordpress-org/` folder holds the plugin directory listing images, in the sizes WordPress.org recommends: banners at 772×250 and 1544×500 pixels and icons at 128×128 and 256×256 pixels. They are not part of the plugin ZIP. After the plugin is approved, copy them into the `assets/` folder of the WordPress.org SVN repository.
 
-To publish, update the plugin's `Version:` header and the `Stable tag` in `readme.txt`, merge the changes, and push a matching stable tag in `vX.Y.Z` format. Tags that do not exactly match the header fail the build. Only tag pushes publish a GitHub Release with the installable ZIP and `.zip.sha256` checksum, and only after every check succeeds. Manual and scheduled runs do not publish. The release job alone receives `contents: write`; all other jobs have read-only repository permissions. GitHub Actions must be enabled with permission to create releases.
+To publish, update the plugin's `Version:` header and the `Stable tag` in `readme.txt`, merge the changes, and push a matching stable tag in `vX.Y.Z` format. The build rejects a missing, duplicated, or mismatched readme stable tag and tags that do not exactly match the header. Only tag pushes publish a GitHub Release with the installable ZIP and `.zip.sha256` checksum, and only after every check succeeds. Manual and scheduled runs do not publish. The release job alone receives `contents: write`; all other jobs have read-only repository permissions. GitHub Actions must be enabled with permission to create releases.
 
 The workflow publishes tagged builds as stable releases and marks them **Latest**.
 

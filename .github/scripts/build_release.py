@@ -39,6 +39,10 @@ def build(tag: str = "") -> Path:
     version = match.group(1)
     if tag and tag != f"v{version}":
         raise ValueError(f"Release tag {tag!r} must match plugin version v{version}.")
+    readme = (ROOT / "readme.txt").read_text(encoding="utf-8")
+    stable_tags = re.findall(r"^Stable tag:[ \t]*(.*?)[ \t]*\r?$", readme, re.MULTILINE)
+    if stable_tags != [version]:
+        raise ValueError("WordPress readme Stable tag must match the plugin version.")
 
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
