@@ -1,9 +1,9 @@
 === Gallery for SpotWalla ===
 Contributors: oconnoradv
 Tags: maps, gps, tracking, travel, embed
-Requires at least: 6.2
-Tested up to: 7.1
-Requires PHP: 7.4
+Requires at least: 6.7
+Tested up to: 7.2
+Requires PHP: 8.4
 Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -46,6 +46,8 @@ This plugin embeds maps from SpotWalla (https://spotwalla.com), an online person
 5. Add the shortcode shown in the list to any post or page.
 
 **Upgrading from "SpotWalla Gallery" 1.0.0 or 1.0.1:** the plugin was renamed. Install and activate Gallery for SpotWalla first; it copies your maps and galleries, keeping their IDs so existing shortcodes keep working. Then deactivate and delete the old "SpotWalla Gallery" plugin. Back up before upgrading.
+
+**PHP and WordPress requirements:** This release requires PHP 8.4 or newer and WordPress 6.7 or newer. Back up the site and database, then upgrade and verify the host and WordPress before updating the plugin. If an upgrade fails, restore the backup or a compatible previous plugin version and verify your data.
 
 == Frequently Asked Questions ==
 

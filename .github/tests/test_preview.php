@@ -131,7 +131,10 @@ try {
 	ob_start();
 	Gallery_For_SpotWalla::admin();
 	$about = ob_get_clean();
-	gfsw_preview_expect( false !== strpos( $about, 'Recommended Plugins' ) && false !== strpos( $about, 'href="https://github.com/oconnoradv/RallyQuestEngine" target="_blank" rel="noopener noreferrer"' ) && false !== strpos( $about, 'RallyQuestEngine: A Competitive Motorcycle Rally Scoring Application' ), 'About must recommend RallyQuestEngine with a safe external link.' );
+	$link_found = preg_match( '/<a\b[^>]*\bhref="https:\/\/github\.com\/oconnoradv\/RallyQuestEngine"[^>]*>/', $about, $link );
+	$rel_found = $link_found && preg_match( '/\brel="([^"]*)"/', $link[0], $rel );
+	$rel_values = $rel_found ? preg_split( '/\s+/', trim( $rel[1] ) ) : array();
+	gfsw_preview_expect( false !== strpos( $about, 'Recommended Plugins' ) && $link_found && preg_match( '/\btarget="_blank"/', $link[0] ) && in_array( 'noopener', $rel_values, true ) && in_array( 'noreferrer', $rel_values, true ) && false !== strpos( $about, 'RallyQuestEngine: A Competitive Motorcycle Rally Scoring Application' ), 'About must recommend RallyQuestEngine with a safe external link.' );
 	gfsw_preview_expect( false === strpos( $about, 'MotorcycleRallyScoringApp' ) && false !== strpos( $about, 'It is not required to use Gallery for SpotWalla.' ), 'The recommendation must be optional and replace the old project link.' );
 } finally {
 	wp_set_current_user( $user_id );

@@ -4,8 +4,8 @@
  * Plugin URI: https://github.com/oconnoradv/SpotwallaGallary
  * Description: Manage and embed public SpotWalla tracks, trips, retrospectives, and galleries. Independent project; not affiliated with or approved by SpotWalla.
  * Version: 1.0.10
- * Requires at least: 6.2
- * Requires PHP: 7.4
+ * Requires at least: 6.7
+ * Requires PHP: 8.4
  * Author: Brian O'Connor
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html

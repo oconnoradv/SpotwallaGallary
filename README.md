@@ -4,7 +4,7 @@
 
 # Gallery for SpotWalla
 
-A WordPress plugin for public SpotWalla tracks, trips, retrospectives, and gallery groups. Requires WordPress 6.2+ and PHP 7.4+. Licensed under the GNU General Public License v2 or later (see [LICENSE](LICENSE)).
+A WordPress plugin for public SpotWalla tracks, trips, retrospectives, and gallery groups. Requires WordPress 6.7+ and PHP 8.4+. Licensed under the GNU General Public License v2 or later (see [LICENSE](LICENSE)).
 
 > **Disclaimer:** Gallery for SpotWalla is an independent project. It is **not** affiliated with, endorsed by, sponsored by, or approved by SpotWalla or the SpotWalla team. SpotWalla is a trademark of its respective owner and is used only to describe compatibility. Report plugin problems to this repository, not to SpotWalla.
 
@@ -15,6 +15,12 @@ A WordPress plugin for public SpotWalla tracks, trips, retrospectives, and galle
 3. Open **Spotwalla Gallery** in the administrator menu (shown with a purple map icon). The official plugin name stays "Gallery for SpotWalla", as WordPress.org's trademark guideline requires.
 
 The plugin supports individual WordPress sites. On multisite, activate and manage it separately on each site; network activation is not supported.
+
+### Upgrading PHP and WordPress
+
+Back up the site files and database before updating. Upgrade the host to a currently supported PHP release (at least 8.4) and WordPress to 6.7 or newer, then verify the site and its other plugins before upgrading Gallery for SpotWalla. Test the plugin's maps, galleries, and previews after upgrading. On an incompatible host, upgrade PHP and WordPress first; do not assume a manual plugin upload enforces compatibility.
+
+If the upgrade fails, restore the backup or reinstall a previous plugin version compatible with the restored environment, then check the saved maps and galleries. Keep the backup until recovery is verified.
 
 ## Managing content
 
@@ -103,7 +109,11 @@ Admin operations depend on the injected `GFSW_Store` contract, not SQL or a glob
 
 ## Validation
 
-The **Security checks and ZIP release** GitHub Actions workflow runs on pull requests, pushes to `main`, `v*` tags, weekly, and manually. It checks PHP syntax on PHP 7.4 and 8.5, scans PHP source with both Semgrep's `p/php` and `p/security-audit` rulesets, and uses Trivy for known CVEs, secrets in the working tree, and configuration problems. Gitleaks additionally scans the full Git history for committed secrets; its binary is version-pinned and checksum-verified, and findings are redacted in the retained report. The broader PHP security audit checks for common exploit patterns, including SQL injection, cross-site scripting (XSS), and command injection. Trivy uses an automatically updated advisory database, including NIST's National Vulnerability Database (NVD); vendor advisories and severities take precedence where available. No NVD API key is required. HIGH/CRITICAL Trivy findings (including unfixed vulnerabilities), Semgrep or Gitleaks findings, and scanner errors block packaging and publication. JSON reports are retained as workflow artifacts for 14 days, including on scan failures.
+The **Security checks and ZIP release** GitHub Actions workflow runs on pull requests, pushes to `main`, `v*` tags, weekly, and manually. It checks PHP syntax on PHP 7.4, 8.4, 8.5, and 8.6; PHP 7.4 syntax remains temporarily for an existing required branch-protection check and does not indicate supported use. Disposable WordPress integration tests exercise PHP 8.4 with WordPress 6.7, PHP 8.5 with WordPress 6.9, and PHP 8.6 with WordPress 7.2. The workflow also runs Plugin Check on the PHP 8.5 site; errors block packaging and warnings are shown in the job log. These tests are prerequisites for packaging.
+
+After the replacement checks have run successfully, a repository administrator can update branch protection to require the supported-version checks. Remove the PHP 7.4 syntax job only after its existing required check has been replaced; otherwise pull requests will remain blocked.
+
+The workflow scans PHP source with both Semgrep's `p/php` and `p/security-audit` rulesets, and uses Trivy for known CVEs, secrets in the working tree, and configuration problems. Gitleaks additionally scans the full Git history for committed secrets; its binary is version-pinned and checksum-verified, and findings are redacted in the retained report. The broader PHP security audit checks for common exploit patterns, including SQL injection, cross-site scripting (XSS), and command injection. Trivy uses an automatically updated advisory database, including NIST's National Vulnerability Database (NVD); vendor advisories and severities take precedence where available. No NVD API key is required. HIGH/CRITICAL Trivy findings (including unfixed vulnerabilities), Semgrep or Gitleaks findings, and scanner errors block packaging and publication. JSON reports are retained as workflow artifacts for 14 days, including on scan failures.
 
 These checks support secure-development practices such as NIST SSDF; they do **not** certify NIST compliance or replace a manual review. There are currently no bundled third-party dependencies or lockfiles, so dependency CVE coverage is limited; the scan does not assess the site's WordPress installation, PHP runtime, or remote SpotWalla service. Commit lockfiles if dependencies are introduced. Semgrep downloads rules and scans locally with metrics disabled; no Semgrep account or source upload is needed.
 
@@ -123,7 +133,7 @@ Run `wp --user=<administrator> eval-file .github/tests/test_preview.php` on that
 
 ## Building and publishing releases
 
-Complete the [pre-release evidence checklist](https://github.com/oconnoradv/SpotwallaGallary/blob/main/.github/RELEASE_CHECKLIST.md) for each release, including runtime support, accessibility, privacy, and manual integration checks. Record unverified checks and approved exceptions without publishing sensitive evidence.
+Complete the [pre-release evidence checklist](https://github.com/oconnoradv/SpotwallaGallary/blob/main/.github/RELEASE_CHECKLIST.md) for each release, including runtime support, accessibility, privacy, and manual integration checks. Record each result, unverified checks, and approved exceptions without publishing sensitive evidence. The checklist is a manual review aid, not an automated release gate.
 
 Build locally with Python 3.9+ using `python .github/scripts/build_release.py`. The verified ZIP and SHA-256 checksum are written to `dist/`. Packaging uses an explicit allowlist: the plugin bootstrap and runtime PHP components in `includes/`, `readme.txt` (the WordPress.org readme), `README.md`, the license, the translation template (`languages/gallery-for-spotwalla.pot`), the static logo (`images/logo-256x256.jpg`), animated header logo (`images/logo-map.svg`), and preview script (`images/admin-preview.js`) inside a single `gallery-for-spotwalla/` directory. CI configuration, reports, and development files are excluded. Successful non-tag workflow runs also retain the package as an artifact for 14 days.
 
